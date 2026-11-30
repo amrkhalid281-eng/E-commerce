@@ -1,0 +1,327 @@
+<section class="bg-gray-50/50 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+  <div class="mx-auto grid max-w-5xl items-center gap-8 md:grid-cols-2 lg:gap-14">
+
+    <!-- ===== Left: illustration (تابلت وأكبر) ===== -->
+    <div class="hidden md:block">
+      <div
+        class="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-green-50 to-green-100 shadow-sm"
+        aria-hidden="true"
+      >
+        <!-- دوائر الديكور -->
+        <span class="absolute -left-8 -top-8 h-36 w-36 rounded-full bg-green-200/50"></span>
+        <span class="absolute right-10 top-8 h-20 w-20 rounded-full bg-green-200/60"></span>
+        <span class="absolute -bottom-12 right-2 h-44 w-44 rounded-full bg-green-200/50"></span>
+
+        <!-- كروت عايمة -->
+        <span
+          class="absolute left-[14%] top-[40%] flex h-12 w-12 -rotate-12 items-center justify-center rounded-xl bg-white text-green-600 shadow-md"
+        >
+          <i class="fa-solid fa-envelope"></i>
+        </span>
+        <span
+          class="absolute right-[14%] top-[46%] flex h-11 w-11 rotate-12 items-center justify-center rounded-xl bg-white text-green-600 shadow-md"
+        >
+          <i class="fa-solid fa-shield-halved"></i>
+        </span>
+
+        <!-- القفل في النص -->
+        <span class="relative flex h-28 w-28 items-center justify-center rounded-3xl bg-white shadow-xl">
+          <span class="flex h-20 w-20 items-center justify-center rounded-2xl bg-green-100">
+            <span class="flex h-14 w-14 items-center justify-center rounded-xl bg-green-600 text-2xl text-white shadow-lg shadow-green-600/30">
+              <i class="fa-solid fa-lock"></i>
+            </span>
+          </span>
+        </span>
+
+        <!-- نقط -->
+        <span class="absolute bottom-6 flex gap-2">
+          <span class="h-2.5 w-2.5 rounded-full bg-green-500"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-green-600"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-green-700"></span>
+        </span>
+      </div>
+
+      <div class="mt-8 text-center">
+        <h2 class="text-2xl font-bold text-gray-900">Reset Your Password</h2>
+        <p class="mx-auto mt-3 max-w-sm leading-relaxed text-gray-600">
+          Don't worry, it happens to the best of us. We'll help you get back into your account in no time.
+        </p>
+        <ul class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-gray-500">
+          <li class="inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-envelope text-green-600" aria-hidden="true"></i>
+            Email Verification
+          </li>
+          <li class="inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-halved text-green-600" aria-hidden="true"></i>
+            Secure Reset
+          </li>
+          <li class="inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-lock text-green-600" aria-hidden="true"></i>
+            Encrypted
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== Right: card ===== -->
+    <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg sm:p-8">
+      <div class="text-center" aria-live="polite">
+        <p class="text-2xl font-bold tracking-tight text-green-600">FreshCart</p>
+        <h1 class="mt-3 text-xl font-bold text-gray-900 sm:text-2xl">{{ heading().title }}</h1>
+        <p class="mt-1.5 wrap-break-word text-sm text-gray-500">{{ heading().subtitle }}</p>
+      </div>
+
+      <!-- مؤشر التقدم -->
+      <ol class="mx-auto my-6 flex max-w-xs items-center" aria-label="Progress">
+        @for (s of steps; track $index; let i = $index) {
+          <li
+            class="flex items-center"
+            [class.flex-1]="i < steps.length - 1"
+            [attr.aria-current]="step() === i + 1 ? 'step' : null"
+          >
+            <span
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm transition-colors duration-300"
+              [class]="stepCircleClass(i)"
+            >
+              @if (step() > i + 1) {
+                <i class="fa-solid fa-check" aria-hidden="true"></i>
+              } @else {
+                <i [class]="s.icon" aria-hidden="true"></i>
+              }
+            </span>
+            @if (i < steps.length - 1) {
+              <span
+                class="mx-2 h-0.5 flex-1 rounded transition-colors duration-300"
+                [class]="step() > i + 1 ? 'bg-green-500' : 'bg-gray-200'"
+              ></span>
+            }
+          </li>
+        }
+      </ol>
+
+      <!-- رسالة الخطأ -->
+      @if (errorMessage()) {
+        <div
+          class="mb-5 flex items-center gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-800"
+          role="alert"
+        >
+          <i class="fa-solid fa-circle-exclamation shrink-0" aria-hidden="true"></i>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <!-- ========== الخطوة 1: الإيميل ========== -->
+      @if (step() === 1) {
+        <form [formGroup]="emailForm" (ngSubmit)="sendCode()" class="space-y-5" novalidate>
+          <div>
+            <label for="fp-email" class="mb-1.5 block text-xs font-medium text-gray-700">Email Address</label>
+            <div class="relative">
+              <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
+                <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+              </span>
+              <input
+                id="fp-email"
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                placeholder="Enter your email address"
+                [class]="getInputClasses(isInvalid(emailForm.controls.email))"
+              />
+            </div>
+            @if (isInvalid(emailForm.controls.email)) {
+              <p class="mt-1.5 text-xs text-red-600">
+                @if (emailForm.controls.email.hasError('required')) {
+                  Email is required.
+                } @else if (emailForm.controls.email.hasError('email')) {
+                  Please enter a valid email address.
+                }
+              </p>
+            }
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="isLoading()"
+            class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-green-600 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-500/30 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            @if (isLoading()) {
+              <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+              <span>Sending...</span>
+            } @else {
+              <span>Send Reset Code</span>
+            }
+          </button>
+
+          <a
+            routerLink="/login"
+            class="flex items-center justify-center gap-2 text-xs font-medium text-green-600 transition-colors hover:text-green-700"
+          >
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            Back to Sign In
+          </a>
+        </form>
+      }
+
+      <!-- ========== الخطوة 2: كود التحقق ========== -->
+      @else if (step() === 2) {
+        <form [formGroup]="codeForm" (ngSubmit)="verifyCode()" class="space-y-5" novalidate>
+          <div>
+            <label for="fp-code" class="mb-1.5 block text-xs font-medium text-gray-700">Verification Code</label>
+            <input
+              id="fp-code"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              autocomplete="one-time-code"
+              formControlName="resetCode"
+              placeholder="••••••"
+              (input)="onCodeInput($event)"
+              [class]="getInputClasses(isInvalid(codeForm.controls.resetCode), '!pl-3 text-center text-xl tracking-[0.5em]')"
+            />
+            @if (isInvalid(codeForm.controls.resetCode)) {
+              <p class="mt-1.5 text-xs text-red-600">
+                @if (codeForm.controls.resetCode.hasError('required')) {
+                  Verification code is required.
+                } @else if (codeForm.controls.resetCode.hasError('pattern')) {
+                  Please enter the 6-digit code.
+                }
+              </p>
+            }
+          </div>
+
+          <p class="text-center text-xs text-gray-500">
+            Didn't receive the code?
+            @if (resendSeconds() > 0) {
+              <span class="font-medium text-gray-400">Resend in {{ resendSeconds() }}s</span>
+            } @else {
+              <button
+                type="button"
+                (click)="resendCode()"
+                [disabled]="isLoading()"
+                class="cursor-pointer font-medium text-green-600 hover:text-green-700 hover:underline disabled:opacity-60"
+              >
+                Resend Code
+              </button>
+            }
+          </p>
+
+          <button
+            type="submit"
+            [disabled]="isLoading()"
+            class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-green-600 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-500/30 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            @if (isLoading()) {
+              <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+              <span>Verifying...</span>
+            } @else {
+              <span>Verify Code</span>
+            }
+          </button>
+
+          <button
+            type="button"
+            (click)="changeEmail()"
+            class="flex w-full cursor-pointer items-center justify-center gap-2 text-xs font-medium text-green-600 transition-colors hover:text-green-700"
+          >
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            Change email address
+          </button>
+        </form>
+      }
+
+      <!-- ========== الخطوة 3: كلمة السر الجديدة ========== -->
+      @else {
+        <form [formGroup]="passwordForm" (ngSubmit)="resetPassword()" class="space-y-5" novalidate>
+          <!-- New password -->
+          <div>
+            <label for="fp-new-password" class="mb-1.5 block text-xs font-medium text-gray-700">New Password</label>
+            <div class="relative">
+              <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
+                <i class="fa-solid fa-lock text-sm" aria-hidden="true"></i>
+              </span>
+              <input
+                id="fp-new-password"
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="newPassword"
+                autocomplete="new-password"
+                placeholder="Enter new password"
+                [class]="getInputClasses(isInvalid(passwordForm.controls.newPassword), 'pr-10')"
+              />
+              <button
+                type="button"
+                (click)="togglePassword()"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                class="absolute inset-y-0 right-0 flex cursor-pointer items-center pr-3.5 text-gray-400 hover:text-gray-600"
+              >
+                <i [class]="showPassword() ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'" aria-hidden="true"></i>
+              </button>
+            </div>
+            @if (isInvalid(passwordForm.controls.newPassword)) {
+              <p class="mt-1.5 text-xs text-red-600">
+                @if (passwordForm.controls.newPassword.hasError('required')) {
+                  Password is required.
+                } @else if (passwordForm.controls.newPassword.hasError('minlength')) {
+                  Password must be at least 6 characters.
+                }
+              </p>
+            }
+          </div>
+
+          <!-- Confirm password -->
+          <div>
+            <label for="fp-re-password" class="mb-1.5 block text-xs font-medium text-gray-700">Confirm Password</label>
+            <div class="relative">
+              <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
+                <i class="fa-solid fa-lock text-sm" aria-hidden="true"></i>
+              </span>
+              <input
+                id="fp-re-password"
+                [type]="showRePassword() ? 'text' : 'password'"
+                formControlName="rePassword"
+                autocomplete="new-password"
+                placeholder="Confirm new password"
+                [class]="getInputClasses(isRePasswordInvalid(), 'pr-10')"
+              />
+              <button
+                type="button"
+                (click)="toggleRePassword()"
+                [attr.aria-label]="showRePassword() ? 'Hide confirm password' : 'Show confirm password'"
+                class="absolute inset-y-0 right-0 flex cursor-pointer items-center pr-3.5 text-gray-400 hover:text-gray-600"
+              >
+                <i [class]="showRePassword() ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'" aria-hidden="true"></i>
+              </button>
+            </div>
+            @if (isRePasswordInvalid()) {
+              <p class="mt-1.5 text-xs text-red-600">
+                @if (passwordForm.controls.rePassword.hasError('required')) {
+                  Please confirm your password.
+                } @else if (passwordForm.hasError('mismatch')) {
+                  Passwords do not match.
+                }
+              </p>
+            }
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="isLoading()"
+            class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-green-600 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-500/30 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            @if (isLoading()) {
+              <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+              <span>Resetting...</span>
+            } @else {
+              <span>Reset Password</span>
+            }
+          </button>
+        </form>
+      }
+
+      <!-- Footer -->
+      <p class="mt-6 border-t border-gray-100 pt-5 text-center text-sm text-gray-600">
+        Remember your password?
+        <a routerLink="/login" class="font-medium text-green-600 hover:text-green-700 hover:underline">Sign In</a>
+      </p>
+    </div>
+  </div>
+</section>

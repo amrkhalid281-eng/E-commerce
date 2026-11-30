@@ -1,0 +1,18 @@
+.item{
+    background-image: linear-gradient(to right , #00c758e6 , #05df7280) , url(/assets/images/home-slider-1.d79601a8.png) ;
+    min-height: 60vh;
+    background-position: center;
+    background-size: cover;
+}
+
+swiper-container::part(bullet){
+    background: white;
+    width: 11px;
+    height: 11px;
+}
+swiper-container::part(bullet-active){
+    background: white;
+    width: 30px;
+    height: 12px;
+    border-radius: 20px;
+}

@@ -1,0 +1,369 @@
+<section class="min-h-screen bg-slate-50/70 py-6 sm:py-8">
+  @if(itemCount() > 0){
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="mb-4 sm:mb-5">
+      <ol class="flex items-center gap-2 text-xs sm:text-sm text-gray-500">
+        <li>
+          <a routerLink="/home" class="transition-colors hover:text-green-600">Home</a>
+        </li>
+        <li aria-hidden="true" class="text-gray-400">/</li>
+        <li aria-current="page" class="font-medium text-gray-900">Shopping Cart</li>
+      </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="mb-6 sm:mb-8">
+      <div class="flex items-center gap-3">
+        <div
+          class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-green-600 text-white shadow-xs">
+          <i class="fa-solid fa-cart-shopping text-base sm:text-lg" aria-hidden="true"></i>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">Shopping Cart</h1>
+      </div>
+
+      @if (!isLoading() && !errorMessage()) {
+      <p class="mt-2 text-sm text-gray-500">
+        You have
+        <span class="font-semibold text-green-600">
+          {{ itemCount() }} {{ itemCount() === 1 ? 'item' : 'items' }}
+        </span>
+        in your cart
+      </p>
+      }
+    </div>
+
+    <!-- Loading Skeleton -->
+    @if (isLoading()) {
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8 items-start">
+      <div class="lg:col-span-8 space-y-4">
+        @for (n of [1, 2, 3]; track n) {
+        <div class="animate-pulse rounded-2xl border border-gray-100 bg-white p-4 sm:p-5 shadow-xs">
+          <div class="flex gap-4">
+            <div class="h-24 w-24 shrink-0 rounded-xl bg-gray-200"></div>
+            <div class="flex-1 space-y-3 py-1">
+              <div class="h-4 w-2/3 rounded bg-gray-200"></div>
+              <div class="h-3 w-1/3 rounded bg-gray-100"></div>
+              <div class="h-4 w-1/4 rounded bg-gray-200"></div>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+      <div class="lg:col-span-4">
+        <div class="animate-pulse overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xs">
+          <div class="h-18 bg-green-600/80"></div>
+          <div class="space-y-4 p-5">
+            <div class="h-14 rounded-xl bg-gray-100"></div>
+            <div class="h-4 w-full rounded bg-gray-100"></div>
+            <div class="h-4 w-full rounded bg-gray-100"></div>
+            <div class="h-11 w-full rounded-xl bg-gray-200"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    } @else if (errorMessage()) {
+    <!-- Error State -->
+    <div class="mx-auto max-w-lg rounded-2xl border border-red-100 bg-white p-8 text-center shadow-xs">
+      <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-500">
+        <i class="fa-solid fa-circle-exclamation text-2xl" aria-hidden="true"></i>
+      </div>
+      <h2 class="text-lg font-bold text-gray-900">Could not load your cart</h2>
+      <p class="mt-2 text-sm text-gray-500">{{ errorMessage() }}</p>
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <button type="button" (click)="loadCart()"
+          class="cursor-pointer rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700">
+          Try Again
+        </button>
+        <a routerLink="/login"
+          class="rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
+          Sign In
+        </a>
+      </div>
+    </div>
+    } @else if (cartItems().length === 0) {
+    <!-- Empty Cart State -->
+    <div class="mx-auto max-w-lg rounded-2xl border border-gray-100 bg-white p-8 sm:p-10 text-center shadow-xs">
+      <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-green-50 text-green-600">
+        <i class="fa-solid fa-cart-shopping text-2xl" aria-hidden="true"></i>
+      </div>
+      <h2 class="text-xl font-bold text-gray-900">Your shopping cart is empty</h2>
+      <p class="mt-2 text-sm text-gray-500">
+        Looks like you haven't added any products to your cart yet.
+      </p>
+      <a routerLink="/home"
+        class="mt-6 inline-flex items-center gap-2 rounded-xl bg-green-600 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-green-700">
+        <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+        <span>Continue Shopping</span>
+      </a>
+    </div>
+    } @else {
+    <!-- Main Cart Layout -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8 items-start">
+      <!-- Left Column: Cart Items -->
+      <div class="lg:col-span-8 space-y-4">
+        @for (item of cartItems(); track item._id) {
+        <article
+          class="rounded-2xl border border-gray-100 bg-white p-4 sm:p-5 shadow-xs transition-shadow hover:shadow-sm"
+          [class.opacity-60]="updatingItemId() === item.product._id">
+          <div class="flex flex-col sm:flex-row gap-4 sm:gap-5">
+            <!-- Product Thumbnail & Stock Pill -->
+            <div class="flex sm:flex-col items-center justify-between sm:justify-start gap-2.5 shrink-0">
+              <a [routerLink]="['/p-details', item.product._id]"
+                class="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-gray-50/60 p-2">
+                <img [src]="item.product.imageCover" [alt]="item.product.title"
+                  class="h-full w-full object-contain mix-blend-multiply" />
+              </a>
+
+              @if (item.product.quantity > 0) {
+              <span
+                class="inline-flex items-center gap-1 rounded-full bg-green-600 px-2.5 py-0.5 text-[11px] font-medium text-white shadow-2xs">
+                <i class="fa-solid fa-check text-[9px]" aria-hidden="true"></i>
+                <span>In Stock</span>
+              </span>
+              } @else {
+              <span
+                class="inline-flex items-center gap-1 rounded-full bg-red-500 px-2.5 py-0.5 text-[11px] font-medium text-white shadow-2xs">
+                <span>Out of Stock</span>
+              </span>
+              }
+            </div>
+
+            <!-- Product Info & Controls -->
+            <div class="flex flex-1 min-w-0 flex-col justify-between gap-3">
+              <!-- Title, Category, SKU & Unit Price -->
+              <div>
+                <a [routerLink]="['/p-details', item.product._id]"
+                  class="block text-base sm:text-lg font-semibold text-gray-900 transition-colors hover:text-green-600 line-clamp-2">
+                  {{ item.product.title }}
+                </a>
+
+                <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                  @if (item.product.category?.name) {
+                  <span class="rounded-md bg-green-50 px-2.5 py-0.5 font-medium text-green-700">
+                    {{ item.product.category.name }}
+                  </span>
+                  <span class="text-gray-300" aria-hidden="true">&bull;</span>
+                  }
+                  <span class="text-gray-400">SKU: {{ getSku(item.product._id) }}</span>
+                </div>
+
+                <div class="mt-2.5 flex items-baseline gap-1.5">
+                  <span class="text-base sm:text-lg font-bold text-green-600">
+                    {{ item.price | number }} EGP
+                  </span>
+                  <span class="text-xs text-gray-400">per unit</span>
+                </div>
+              </div>
+
+              <!-- Stepper, Item Total & Delete -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <!-- Quantity Stepper -->
+                <div class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50/80 p-1">
+                  <button type="button" aria-label="Decrease quantity"
+                    (click)="updateQuantity(item.product._id, item.count - 1)"
+                    [disabled]="item.count <= 1 || updatingItemId() === item.product._id"
+                    class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-gray-200/80 bg-white text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40">
+                    <i class="fa-solid fa-minus text-xs" aria-hidden="true"></i>
+                  </button>
+
+                  <span class="min-w-8 text-center text-sm font-semibold text-gray-900">
+                    {{ item.count }}
+                  </span>
+
+                  <button type="button" aria-label="Increase quantity"
+                    (click)="updateQuantity(item.product._id, item.count + 1)"
+                    [disabled]="updatingItemId() === item.product._id"
+                    class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-green-600 text-white shadow-xs transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50">
+                    <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                  </button>
+                </div>
+
+                <!-- Line Total & Delete Button -->
+                <div class="ml-auto flex items-center gap-3 sm:gap-4">
+                  <div class="text-right">
+                    <p class="text-[11px] leading-tight text-gray-400">Total</p>
+                    <p class="text-base sm:text-lg font-bold text-gray-900">
+                      {{ item.price * item.count | number }}
+                      <span class="text-xs font-normal text-gray-500">EGP</span>
+                    </p>
+                  </div>
+
+                  <button type="button" aria-label="Remove item from cart" (click)="removeItem(item.product._id)"
+                    [disabled]="updatingItemId() === item.product._id"
+                    class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-red-100 bg-red-50 text-red-500 transition-colors hover:bg-red-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-50">
+                    <i class="fa-solid fa-trash-can text-sm" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        }
+
+        <!-- Bottom Actions under Cart List -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <a routerLink="/home"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-green-600 transition-colors hover:text-green-700">
+            <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+            <span>Continue Shopping</span>
+          </a>
+
+          <button type="button" (click)="clearCart()" [disabled]="isClearing()"
+            class="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-gray-400 transition-colors hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50">
+            <i class="fa-regular fa-trash-can text-xs" aria-hidden="true"></i>
+            <span>{{ isClearing() ? 'Clearing...' : 'Clear all items' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Column: Order Summary -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24">
+        <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+          <!-- Green Gradient Header -->
+          <div class="bg-gradient-to-r from-green-600 to-green-500 px-5 py-4 text-white">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-bag-shopping text-base" aria-hidden="true"></i>
+              <h2 class="text-base sm:text-lg font-bold">Order Summary</h2>
+            </div>
+            <p class="mt-0.5 text-xs text-green-50">
+              {{ itemCount() }} {{ itemCount() === 1 ? 'item' : 'items' }} in your cart
+            </p>
+          </div>
+
+          <!-- Summary Body -->
+          <div class="space-y-5 p-5">
+            <!-- Free Shipping Banner -->
+            <div class="flex items-center gap-3 rounded-xl border border-green-100 bg-green-50/70 px-3.5 py-3">
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600">
+                <i class="fa-solid fa-truck-fast text-sm" aria-hidden="true"></i>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-green-700">Free Shipping!</p>
+                <p class="text-xs text-green-600">You qualify for free delivery</p>
+              </div>
+            </div>
+
+            <!-- Price Breakdown -->
+            <div class="space-y-3 border-b border-gray-100 pb-4 text-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-gray-500">Subtotal</span>
+                <span class="font-semibold text-gray-900">{{ subtotal() | number }} EGP</span>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="text-gray-500">Shipping</span>
+                <span class="font-semibold uppercase text-green-600">FREE</span>
+              </div>
+
+              @if (totalAfterDiscount() !== undefined && totalAfterDiscount()! < subtotal()) { <div
+                class="flex items-center justify-between text-green-600">
+                <span>Discount</span>
+                <span class="font-semibold">-{{ subtotal() - totalAfterDiscount()! | number }} EGP</span>
+            </div>
+            }
+          </div>
+
+          <!-- Total -->
+          <div class="flex items-baseline justify-between">
+            <span class="text-base font-bold text-gray-900">Total</span>
+            <p class="text-2xl font-bold text-gray-900">
+              {{ finalTotal() | number }}
+              <span class="ml-0.5 text-sm font-medium text-gray-500">EGP</span>
+            </p>
+          </div>
+
+          <!-- Apply Promo Code -->
+          <div class="space-y-2.5">
+            <button type="button" (click)="togglePromoInput()"
+              class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
+              <i class="fa-solid fa-tag text-xs text-gray-500" aria-hidden="true"></i>
+              <span>Apply Promo Code</span>
+            </button>
+
+            @if (showPromoInput()) {
+            <form (ngSubmit)="applyPromoCode()" class="flex gap-2">
+              <input type="text" name="promoCode" [ngModel]="promoCode()" (ngModelChange)="promoCode.set($event)"
+                placeholder="Enter promo code"
+                class="w-full flex-1 rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20" />
+              <button type="submit" [disabled]="isApplyingPromo() || !promoCode().trim()"
+                class="cursor-pointer rounded-xl bg-gray-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50">
+                {{ isApplyingPromo() ? '...' : 'Apply' }}
+              </button>
+            </form>
+            }
+          </div>
+
+          <!-- Secure Checkout CTA -->
+          <a routerLink="/checkout"
+            class="flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-3 text-sm sm:text-base font-semibold text-white shadow-sm shadow-green-600/20 transition hover:bg-green-700 active:scale-[0.99]">
+            <i class="fa-solid fa-lock text-xs" aria-hidden="true"></i>
+            <span>Secure Checkout</span>
+          </a>
+
+          <!-- Trust Badges -->
+          <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 pt-1 text-xs text-gray-500">
+            <span class="inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-shield-halved text-green-600" aria-hidden="true"></i>
+              <span>Secure Payment</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-truck text-blue-500" aria-hidden="true"></i>
+              <span>Fast Delivery</span>
+            </span>
+          </div>
+
+          <!-- Continue Shopping Link -->
+          <div class="text-center">
+            <a routerLink="/home"
+              class="inline-flex items-center gap-1.5 text-sm font-medium text-green-600 transition-colors hover:text-green-700">
+              <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+              <span>Continue Shopping</span>
+            </a>
+          </div>
+        </div>
+    </div>
+    </aside>
+  </div>
+  }
+  </div>
+  } @else {
+  <div class="flex items-center justify-center px-4">
+    <div class="max-w-md text-center">
+      <div class="relative mb-8">
+        <div
+          class="w-32 h-32 rounded-full bg-linear-to-br from-gray-100 to-gray-50 flex items-center justify-center mx-auto">
+          <svg data-prefix="fas" data-icon="box-open" class="svg-inline--fa fa-box-open text-5xl text-gray-300"
+            role="img" viewBox="0 0 640 512" aria-hidden="true">
+            <path fill="currentColor"
+              d="M560.3 237.2c10.4 11.8 28.3 14.4 41.8 5.5 14.7-9.8 18.7-29.7 8.9-44.4l-48-72c-2.8-4.2-6.6-7.7-11.1-10.2L351.4 4.7c-19.3-10.7-42.8-10.7-62.2 0L88.8 116c-5.4 3-9.7 7.4-12.6 12.8L27.7 218.7c-12.6 23.4-3.8 52.5 19.6 65.1l33 17.7 0 53.3c0 23 12.4 44.3 32.4 55.7l176 99.7c19.6 11.1 43.5 11.1 63.1 0l176-99.7c20.1-11.4 32.4-32.6 32.4-55.7l0-117.5zm-240-9.8L170.2 144 320.3 60.6 470.4 144 320.3 227.4zm-41.5 50.2l-21.3 46.2-165.8-88.8 25.4-47.2 161.7 89.8z">
+            </path>
+          </svg>
+        </div>
+        <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-24 h-4 bg-gray-100 rounded-full blur-md"></div>
+      </div>
+      <h2 class="text-2xl font-bold text-gray-900 mb-3">Your cart is empty</h2>
+      <p class="text-gray-500 mb-8 leading-relaxed">Looks like you haven't added anything to your cart yet.<br>Start
+        exploring our products!
+      </p>
+      <a class="inline-flex items-center cursor-pointer text-base font-medium gap-2 bg-linear-to-r from-green-600 to-green-700 text-white py-3.5 px-8 rounded-xl font-semibold hover:from-green-700 hover:to-green-800 transition-all shadow-lg shadow-green-600/20 active:scale-[0.98]"
+        routerLink="/home">
+        Start Shopping
+        <i class="fa-solid fa-arrow-right"></i>
+      </a>
+      <div class="mt-12 pt-8 border-t border-gray-100">
+        <p class="text-sm text-gray-400 mb-4">Popular Categories</p>
+        <div class="flex flex-wrap justify-center gap-2"><a
+            class="px-4 py-2 bg-gray-50 hover:bg-green-50 hover:text-green-600 text-gray-800 rounded-full text-sm font-medium transition-colors"
+            routerLink="/categories">Electronics</a><a
+            class="px-4 py-2 bg-gray-50 hover:bg-green-50 hover:text-green-600 text-gray-800 rounded-full text-sm font-medium transition-colors"
+            routerLink="/categories">Fashion</a><a
+            class="px-4 py-2 bg-gray-50 hover:bg-green-50 hover:text-green-600 text-gray-800 rounded-full text-sm font-medium transition-colors"
+            routerLink="/categories">Home</a><a
+            class="px-4 py-2 bg-gray-50 hover:bg-green-50 hover:text-green-600 text-gray-600 rounded-full text-sm font-medium transition-colors"
+            routerLink="/categories">Beauty</a></div>
+      </div>
+    </div>
+  </div>
+  }
+</section>

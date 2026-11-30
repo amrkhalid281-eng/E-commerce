@@ -1,0 +1,249 @@
+<section class="min-h-screen bg-slate-50/40">
+  <!-- Green Brand Hero Banner -->
+  <div class="bg-gradient-to-r from-emerald-600 via-emerald-500 to-green-400 text-white">
+    <div class="px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="mb-4 sm:mb-5">
+        <ol class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-white/75">
+          <li>
+            <a routerLink="/home" class="transition-colors hover:text-white">Home</a>
+          </li>
+          <li aria-hidden="true" class="text-white/45">/</li>
+          <li>
+            <a routerLink="/brands" class="transition-colors hover:text-white">Brands</a>
+          </li>
+          <li aria-hidden="true" class="text-white/45">/</li>
+          <li aria-current="page" class="font-medium text-white">
+            {{ brandDetails()?.name || 'Brand Details' }}
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Brand Logo & Title -->
+      @if (loading()) {
+        <div class="flex animate-pulse items-center gap-4">
+          <div class="h-14 w-14 sm:h-16 sm:w-16 shrink-0 rounded-2xl bg-white/30"></div>
+          <div class="space-y-2">
+            <div class="h-7 w-32 rounded-lg bg-white/30"></div>
+            <div class="h-4 w-44 rounded bg-white/25"></div>
+          </div>
+        </div>
+      } @else if (brandDetails(); as brand) {
+        <div class="flex items-center gap-4">
+          <div
+            class="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-2 shadow-lg ring-4 ring-white/20"
+          >
+            <img [src]="brand.image" [alt]="brand.name" class="h-full w-full object-contain" />
+          </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">{{ brand.name }}</h1>
+            <p class="mt-0.5 text-sm text-white/85">Shop {{ brand.name }} products</p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    @if (loading()) {
+      <!-- Loading Skeleton -->
+      <div class="mb-6 flex items-center gap-3">
+        <div class="h-6 w-28 animate-pulse rounded-full bg-gray-200"></div>
+        <div class="h-6 w-20 animate-pulse rounded-full bg-purple-100"></div>
+      </div>
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        @for (item of [1, 2, 3, 4, 5]; track item) {
+          <div class="animate-pulse rounded-2xl border border-gray-100 bg-white p-3.5 shadow-xs">
+            <div class="mb-3 aspect-square w-full rounded-xl bg-gray-200"></div>
+            <div class="space-y-2">
+              <div class="h-3 w-1/3 rounded bg-gray-100"></div>
+              <div class="h-4 w-4/5 rounded bg-gray-200"></div>
+              <div class="h-3 w-1/2 rounded bg-gray-100"></div>
+              <div class="mt-3 flex items-center justify-between pt-1">
+                <div class="h-5 w-20 rounded bg-gray-200"></div>
+                <div class="h-8 w-8 rounded-full bg-gray-200"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (errorMessage()) {
+      <!-- Error State -->
+      <div class="mx-auto max-w-lg rounded-2xl border border-red-100 bg-white p-8 text-center shadow-xs">
+        <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-500">
+          <i class="fa-solid fa-circle-exclamation text-2xl" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-lg font-bold text-gray-900">Unable to load brand</h2>
+        <p class="mt-2 text-sm text-gray-500">{{ errorMessage() }}</p>
+        <a
+          routerLink="/brands"
+          class="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+        >
+          <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+          <span>Back to Brands</span>
+        </a>
+      </div>
+    } @else {
+      <!-- Active Filters Bar -->
+      @if (brandDetails(); as brand) {
+        <div class="mb-4 flex flex-wrap items-center gap-2.5 text-sm">
+          <span class="inline-flex items-center gap-1.5 font-medium text-gray-600">
+            <i class="fa-solid fa-filter text-xs text-gray-500" aria-hidden="true"></i>
+            <span>Active Filters:</span>
+          </span>
+
+          <a
+            routerLink="/brands"
+            class="inline-flex items-center gap-1.5 rounded-full bg-purple-100/80 px-3 py-1 text-xs font-medium text-purple-700 transition-colors hover:bg-purple-200/80"
+          >
+            <i class="fa-solid fa-tag text-[10px]" aria-hidden="true"></i>
+            <span>{{ brand.name }}</span>
+            <i class="fa-solid fa-xmark ml-0.5 text-[11px]" aria-hidden="true"></i>
+          </a>
+
+          <a
+            routerLink="/brands"
+            class="text-xs sm:text-sm text-gray-500 underline underline-offset-2 transition-colors hover:text-gray-800"
+          >
+            Clear all
+          </a>
+        </div>
+      }
+
+      <!-- Results Count -->
+      <p class="mb-6 text-sm text-gray-500">
+        Showing {{ productsList().length }} {{ productsList().length === 1 ? 'product' : 'products' }}
+      </p>
+
+      <!-- Products Grid -->
+      @if (productsList().length > 0) {
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          @for (product of productsList(); track product._id) {
+            <div
+              class="group relative flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-3.5 shadow-xs transition-shadow duration-300 hover:shadow-md"
+            >
+              @if (discountPercent(product); as discount) {
+                <span class="absolute left-3 top-3 z-10 rounded-md bg-red-500 px-2.5 py-1 text-xs font-bold text-white">
+                  -{{ discount }}%
+                </span>
+              }
+
+              <!-- Quick Action Icons -->
+              <div class="absolute right-3 top-3 z-10 flex flex-col gap-1.5">
+                <button
+                  type="button"
+                  aria-label="Add to Wishlist"
+                  class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-gray-100 bg-white text-gray-500 shadow-xs transition-colors hover:border-red-200 hover:text-red-500"
+                >
+                  <i class="fa-regular fa-heart" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Compare"
+                  class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-gray-100 bg-white text-gray-500 shadow-xs transition-colors hover:border-emerald-200 hover:text-emerald-600"
+                >
+                  <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Quick View"
+                  [routerLink]="['/p-details', product._id]"
+                  class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-gray-100 bg-white text-gray-500 shadow-xs transition-colors hover:border-emerald-200 hover:text-emerald-600"
+                >
+                  <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <!-- Product Image -->
+              <a
+                [routerLink]="['/p-details', product._id]"
+                class="mb-3 flex aspect-square w-full items-center justify-center overflow-hidden pt-2"
+              >
+                <img
+                  [src]="product.imageCover"
+                  [alt]="product.title"
+                  class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                />
+              </a>
+
+              <!-- Product Info -->
+              <div>
+                <span class="text-xs font-medium text-gray-400">{{ product.category.name }}</span>
+                <a
+                  [routerLink]="['/p-details', product._id]"
+                  class="mt-0.5 block line-clamp-2 text-sm font-semibold text-gray-800 transition-colors hover:text-emerald-600"
+                >
+                  {{ product.title }}
+                </a>
+
+                <!-- Rating -->
+                <div class="mt-1.5 flex items-center gap-1">
+                  <div class="flex items-center gap-0.5 text-xs text-amber-400">
+                    <app-stars [rating]="product.ratingsAverage" />
+                  </div>
+                  <span class="ml-1 text-xs font-medium text-gray-500">
+                    {{ product.ratingsAverage }} ({{ product.ratingsQuantity }})
+                  </span>
+                </div>
+
+                <!-- Price & Add to Cart -->
+                <div class="mt-3 flex items-center justify-between pt-1">
+                  <div class="flex flex-wrap items-baseline gap-1.5">
+                    @if (discountPercent(product) > 0) {
+                      <span class="text-base font-bold text-gray-900">
+                        {{ product.priceAfterDiscount | number: '1.0-2' }} EGP
+                      </span>
+                      <span class="text-xs font-medium text-gray-400 line-through">
+                        {{ product.price | number: '1.0-2' }} EGP
+                      </span>
+                    } @else {
+                      <span class="text-base sm:text-lg font-bold text-gray-900">
+                        {{ product.price | number: '1.0-2' }} EGP
+                      </span>
+                    }
+                  </div>
+
+                  <button
+                    (click)="addProductCart(product._id)"
+                    type="button"
+                    [disabled]="isLoadingProduct(product._id)"
+                    [attr.aria-label]="isAddedProduct(product._id) ? 'Added to cart' : 'Add to cart'"
+                    class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
+                    [class.bg-green-700]="isAddedProduct(product._id) && !isLoadingProduct(product._id)"
+                  >
+                    @if (isLoadingProduct(product._id)) {
+                      <i class="fa-solid fa-spinner fa-spin text-xs" aria-hidden="true"></i>
+                    } @else if (isAddedProduct(product._id)) {
+                      <i class="fa-solid fa-check text-xs" aria-hidden="true"></i>
+                    } @else {
+                      <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                    }
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <!-- Empty Brand Products State -->
+        <div class="mx-auto max-w-md rounded-2xl border border-gray-100 bg-white p-8 sm:p-10 text-center shadow-xs">
+          <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+            <i class="fa-solid fa-box-open text-2xl" aria-hidden="true"></i>
+          </div>
+          <h2 class="text-lg font-bold text-gray-900">No products available</h2>
+          <p class="mt-2 text-sm text-gray-500">
+            There are currently no products listed under {{ brandDetails()?.name || 'this brand' }}.
+          </p>
+          <a
+            routerLink="/brands"
+            class="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+          >
+            <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+            <span>Browse All Brands</span>
+          </a>
+        </div>
+      }
+    }
+  </div>
+</section>

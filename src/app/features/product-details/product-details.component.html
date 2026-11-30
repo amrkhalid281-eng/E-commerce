@@ -1,0 +1,306 @@
+<nav aria-label="Breadcrumb" class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+  <ol class="flex flex-wrap items-center gap-2 text-sm text-gray-500 font-medium">
+    <!-- Home -->
+    <li class="flex items-center gap-2">
+      <a
+        routerLink="/home"
+        class="inline-flex items-center gap-1.5 transition-colors duration-200 hover:text-green-600"
+      >
+        <i class="fa-solid fa-house text-xs" aria-hidden="true"></i>
+        Home
+      </a>
+      <i class="fa-solid fa-chevron-right text-[10px] text-gray-400" aria-hidden="true"></i>
+    </li>
+
+    <!-- Category -->
+    <li class="flex items-center gap-2">
+      <a
+        [routerLink]="['/c-details', pDetails().category._id]"
+        class="transition-colors duration-200 hover:text-green-600"
+      >
+        {{ pDetails().category.name }}
+      </a>
+      <i class="fa-solid fa-chevron-right text-[10px] text-gray-400" aria-hidden="true"></i>
+    </li>
+
+    <!-- Subcategory (لو موجودة) -->
+    @if (pDetails().subcategory?.[0]; as sub) {
+      <li class="flex items-center gap-2">
+        <!-- مفيش route للـ subcategory، فبيودّي لصفحة الـ category. غيّره لما تعمل route ليها -->
+        <a
+          [routerLink]="['/c-details', pDetails().category._id]"
+          class="transition-colors duration-200 hover:text-green-600"
+        >
+          {{ sub.name }}
+        </a>
+        <i class="fa-solid fa-chevron-right text-[10px] text-gray-400" aria-hidden="true"></i>
+      </li>
+    }
+
+    <!-- Current product (مش لينك) -->
+    <li aria-current="page" class="max-w-[12rem] truncate font-medium text-gray-900 sm:max-w-none">
+      {{ pDetails().title }}
+    </li>
+  </ol>
+</nav>
+<section class="min-h-screen py-8 px-4 sm:px-6 lg:px-8 bg-gray-50/50">
+  <div class="flex flex-col lg:flex-row gap-8">
+    <div class="lg:w-1/4">
+      <!-- Product Image Gallery (Left Column) -->
+      <div class="bg-white rounded-xl shadow-sm p-2.5 sticky top-4">
+        <!-- Main Image Card -->
+        <div class="group overflow-hidden rounded-2xl border border-gray-100 bg-gray-50/40">
+          <div
+            class="flex transition-transform duration-700 ease-in-out motion-reduce:transition-none"
+            [style.transform]="'translateX(-' + activeIndex() * 100 + '%)'"
+          >
+            @for (img of gallery(); track $index; let i = $index) {
+              <div
+                class="flex w-full shrink-0 items-center justify-center"
+                [attr.aria-hidden]="activeIndex() !== i"
+              >
+                <img
+                  [src]="img"
+                  [alt]="pDetails().slug"
+                  [title]="pDetails().title"
+                  class="h-auto md:max-h-120 w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Thumbnails Row -->
+
+        <owl-carousel-o #owlCar [options]="customOptions" class="mt-4 block">
+          @for (pImg of pDetails().images; track $index; let i = $index) {
+            <ng-template carouselSlide [id]="'' + i">
+              <button
+                type="button"
+                (click)="selectImage(i, $event)"
+                [attr.aria-label]="'Show image ' + (i + 1)"
+                [attr.aria-current]="activeIndex() === i"
+                class="block w-full cursor-pointer overflow-hidden rounded-md border-4 bg-white hover:border-blue-600 transition-colors duration-200 focus:outline-none"
+                [class.border-blue-600]="activeIndex() === i"
+                [class.border-transparent]="activeIndex() !== i"
+              >
+                <img
+                  [src]="pImg"
+                  [alt]="pDetails().title"
+                  class="aspect-square w-full object-cover"
+                />
+              </button>
+            </ng-template>
+          }
+        </owl-carousel-o>
+      </div>
+    </div>
+
+    <div class="lg:w-3/4">
+      <!-- Product Details & Actions (Right Column) -->
+      <div class="bg-white rounded-xl shadow-sm p-6">
+        <!-- Badges (Category & Brand) -->
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span
+            class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-100"
+          >
+            {{ pDetails().category.name }}
+          </span>
+          <span
+            class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200"
+          >
+            {{ pDetails().brand.name }}
+          </span>
+        </div>
+
+        <!-- Product Title -->
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight mb-2">
+          {{ pDetails().title }}
+        </h1>
+
+        <!-- Rating -->
+        <div class="flex items-center gap-1 mt-1">
+          <div class="flex items-center text-amber-400 text-xs gap-0.5">
+            <app-stars [rating]="pDetails().ratingsAverage" />
+          </div>
+          <span class="text-xs text-gray-500 dark:text-gray-400 font-medium ml-1"
+            >{{ pDetails().ratingsAverage }} ({{ pDetails().ratingsQuantity }})</span
+          >
+        </div>
+
+        <!-- Price -->
+        <div class="mb-6 flex flex-wrap items-center gap-3">
+          @if (discountPercent() > 0) {
+            <span class="text-3xl font-bold text-gray-900">
+              {{ pDetails().priceAfterDiscount }} EGP
+            </span>
+            <span class="text-lg text-gray-400 line-through">
+              {{ pDetails().price }} EGP
+            </span>
+            <span class="rounded-full bg-red-500 px-3 py-1 text-sm font-medium text-white">
+              Save {{ discountPercent() }}%
+            </span>
+          } @else {
+            <span class="text-3xl font-bold text-gray-900">
+              {{ pDetails().price }} EGP
+            </span>
+          }
+        </div>
+
+        <!-- Stock Availability Pill -->
+        <div class="mb-5">
+          <span
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+          >
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            In Stock
+          </span>
+        </div>
+
+        <!-- Product Attributes / Description -->
+        <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-6">
+          {{ pDetails().description }}
+        </p>
+
+        <!-- Quantity Selector Section -->
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Quantity</label>
+          <div class="flex items-center gap-4">
+            <!-- Counter Box -->
+            <div
+              class="inline-flex items-center border border-gray-300 rounded-xl bg-white shadow-xs overflow-hidden"
+            >
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+              >
+                <i class="fa-solid fa-minus text-xs"></i>
+              </button>
+              <input
+                min="1"
+                max="170"
+                class="w-16 text-center border-0 focus:ring-0 focus:outline-none text-lg font-medium"
+                id="quantity"
+                type="number"
+                value="1"
+              />
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+              >
+                <i class="fa-solid fa-plus text-xs"></i>
+              </button>
+            </div>
+
+            <!-- Available Stock Info -->
+            <span class="text-sm text-gray-500 font-medium">
+              {{ pDetails().quantity }} available
+            </span>
+          </div>
+        </div>
+
+        <!-- Total Price Card -->
+        <div
+          class="bg-gray-50/90 border border-gray-100 rounded-2xl p-4 sm:p-5 flex items-center justify-between mb-6 shadow-xs"
+        >
+          <span class="text-sm sm:text-base font-medium text-gray-700">Total Price:</span>
+          <span class="text-xl sm:text-2xl font-bold text-emerald-600 tracking-tight"
+            >{{ pDetails().price | number: '1.2-2' }} EGP</span
+          >
+        </div>
+
+        <!-- Primary Action Buttons (Add to Cart / Buy Now) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          <button
+            type="button"
+            (click)="addToCart()"
+            [disabled]="isAdding()"
+            [attr.aria-label]="justAdded() ? 'Added to cart' : 'Add to cart'"
+            class="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-medium text-white shadow-lg shadow-green-600/25 transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
+            [class]="justAdded() ? 'bg-green-700' : 'bg-green-600 hover:bg-green-700'"
+          >
+            @if (isAdding()) {
+              <i class="fa-solid fa-spinner fa-spin text-sm" aria-hidden="true"></i>
+              <span>Adding...</span>
+            } @else if (justAdded()) {
+              <i class="fa-solid fa-check text-sm" aria-hidden="true"></i>
+              <span>Added to Cart</span>
+            } @else {
+              <i class="fa-solid fa-cart-shopping text-sm" aria-hidden="true"></i>
+              <span>Add to Cart</span>
+            }
+          </button>
+
+          <button
+            type="button"
+            class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-medium py-3.5 px-6 rounded-xl flex items-center justify-center gap-2.5 shadow-lg transition-all cursor-pointer"
+          >
+            <i class="fa-solid fa-bolt text-sm"></i>
+            <span>Buy Now</span>
+          </button>
+        </div>
+
+        <!-- Secondary Action Buttons (Wishlist & Share) -->
+        <div class="flex items-center gap-3 mb-4">
+          <button
+            type="button"
+            class="flex-1 border-2 py-3 px-4 rounded-xl font-medium transition flex items-center justify-center gap-2 border-gray-200 text-gray-700 hover:border-green-300 hover:text-green-600 cursor-pointer"
+          >
+            <i class="fa-regular fa-heart text-sm"></i>
+            <span>Add to Wishlist</span>
+          </button>
+
+          <button
+            type="button"
+            aria-label="Share product"
+            class="border-2 border-gray-200 text-gray-700 py-3 px-4 rounded-xl hover:border-green-300 hover:text-green-600 transition cursor-pointer shrink-0"
+          >
+            <i class="fa-solid fa-share-nodes"></i>
+          </button>
+        </div>
+
+        <div class="border-t border-gray-100 pt-6">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600"
+              >
+                <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-medium text-gray-900">Free Delivery</h4>
+                <p class="text-xs text-gray-500">Orders over $50</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600"
+              >
+                <i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-medium text-gray-900">30 Days Return</h4>
+                <p class="text-xs text-gray-500">Money back</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600"
+              >
+                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-medium text-gray-900">Secure Payment</h4>
+                <p class="text-xs text-gray-500">100% Protected</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

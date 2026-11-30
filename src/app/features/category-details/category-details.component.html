@@ -1,0 +1,154 @@
+<section class="min-h-screen bg-slate-50/40">
+  <!-- Green Hero Banner -->
+  <div class="bg-gradient-to-r from-emerald-600 via-emerald-500 to-green-400 text-white">
+    <div class="px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="mb-4 sm:mb-5">
+        <ol class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-white/75">
+          <li>
+            <a routerLink="/home" class="transition-colors hover:text-white">Home</a>
+          </li>
+          <li aria-hidden="true" class="text-white/45">/</li>
+          <li>
+            <a routerLink="/categories" class="transition-colors hover:text-white">Categories</a>
+          </li>
+          <li aria-hidden="true" class="text-white/45">/</li>
+          <li aria-current="page" class="font-medium text-white">
+            {{ categoryDetails()?.name || 'Category Details' }}
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Category Thumbnail & Title -->
+      @if (isLoading()) {
+        <div class="flex animate-pulse items-center gap-4">
+          <div class="h-14 w-14 sm:h-16 sm:w-16 shrink-0 rounded-2xl bg-white/30"></div>
+          <div class="space-y-2">
+            <div class="h-7 w-40 rounded-lg bg-white/30"></div>
+            <div class="h-4 w-56 rounded bg-white/25"></div>
+          </div>
+        </div>
+      } @else if (categoryDetails(); as category) {
+        <div class="flex items-center gap-4">
+          <div
+            class="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-lg ring-4 ring-white/20"
+          >
+            <img
+              [src]="category.image"
+              [alt]="category.name"
+              class="h-full w-full rounded-xl object-cover"
+            />
+          </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">{{ category.name }}</h1>
+            <p class="mt-0.5 text-sm text-white/85">Choose a subcategory to browse products</p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Subcategories Section -->
+  <div class="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <!-- Back to Categories -->
+    <div class="mb-4">
+      <a
+        routerLink="/categories"
+        class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors hover:text-emerald-600"
+      >
+        <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+        <span>Back to Categories</span>
+      </a>
+    </div>
+
+    @if (isLoading()) {
+      <!-- Loading Skeleton -->
+      <div class="mb-5 h-5 w-52 animate-pulse rounded bg-gray-200"></div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+        @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item) {
+          <div class="animate-pulse rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
+            <div class="mb-4 h-11 w-11 rounded-xl bg-emerald-50"></div>
+            <div class="h-4 w-2/3 rounded bg-gray-200"></div>
+          </div>
+        }
+      </div>
+    } @else if (errorMessage()) {
+      <!-- Error State -->
+      <div class="mx-auto max-w-lg rounded-2xl border border-red-100 bg-white p-8 text-center shadow-xs">
+        <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-500">
+          <i class="fa-solid fa-circle-exclamation text-2xl" aria-hidden="true"></i>
+        </div>
+        <h2 class="text-lg font-bold text-gray-900">Unable to load category</h2>
+        <p class="mt-2 text-sm text-gray-500">{{ errorMessage() }}</p>
+        <a
+          routerLink="/categories"
+          class="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+        >
+          <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+          <span>Back to Categories</span>
+        </a>
+      </div>
+    } @else {
+      <!-- Subcategories Count Heading -->
+      <h2 class="mb-5 text-sm sm:text-base font-bold text-gray-900">
+        {{ subcategories().length }}
+        {{ subcategories().length === 1 ? 'Subcategory' : 'Subcategories' }}
+        @if (categoryDetails()?.name) {
+          in {{ categoryDetails()?.name }}
+        }
+      </h2>
+
+      <!-- Subcategory Cards Grid -->
+      @if (subcategories().length > 0) {
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+          @for (sub of subcategories(); track sub._id) {
+            <a
+              routerLink="/shop"
+              [queryParams]="{ subcategory: sub._id, category: categoryDetails()?._id }"
+              class="group flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+            >
+              <div>
+                <div
+                  class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 transition-colors group-hover:bg-emerald-100"
+                >
+                  <i class="fa-solid fa-folder text-lg" aria-hidden="true"></i>
+                </div>
+                <h3
+                  class="text-sm sm:text-base font-bold text-gray-900 transition-colors group-hover:text-emerald-600"
+                >
+                  {{ sub.name }}
+                </h3>
+              </div>
+
+              <div
+                class="mt-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              >
+                <span>Browse Products</span>
+                <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+              </div>
+            </a>
+          }
+        </div>
+      } @else {
+        <!-- Empty Subcategories State -->
+        <div class="mx-auto max-w-md rounded-2xl border border-gray-100 bg-white p-8 sm:p-10 text-center shadow-xs">
+          <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+            <i class="fa-regular fa-folder-open text-2xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900">No subcategories found</h3>
+          <p class="mt-2 text-sm text-gray-500">
+            There are currently no subcategories under {{ categoryDetails()?.name || 'this category' }}.
+          </p>
+          <a
+            routerLink="/shop"
+            [queryParams]="{ category: categoryDetails()?._id }"
+            class="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+          >
+            <span>Browse All Products</span>
+            <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+          </a>
+        </div>
+      }
+    }
+  </div>
+</section>
