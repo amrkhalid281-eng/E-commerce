@@ -6,6 +6,7 @@ import { Stars } from '../../../../shared/components/stars/stars.component';
 import { RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { CartService } from '../../../../shared/services/cart.service';
+import { WishlistService } from '../../../../shared/services/wishlist.service';
 
 @Component({
   imports: [DecimalPipe, Stars, RouterLink],
@@ -16,6 +17,7 @@ import { CartService } from '../../../../shared/services/cart.service';
 export class HomeProductsComponent implements OnInit {
   private readonly productsService = inject(ProductsService)
   private readonly cartService = inject(CartService)
+  readonly wishlistService = inject(WishlistService)
   private readonly toastr = inject(ToastrService)
   productsList = signal<IProducts[]>([])
   loading = signal<boolean>(false)

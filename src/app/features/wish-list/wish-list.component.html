@@ -1,1 +1,396 @@
-<p>wish-list works!</p>
+<section class="min-h-[75vh] bg-gray-50/40 py-6 sm:py-8">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    @if (isLoading()) {
+      <!-- Loading Skeleton -->
+      <div class="animate-pulse">
+        <div class="mb-5 h-4 w-32 rounded bg-gray-200"></div>
+        <div class="mb-7 flex items-center gap-3.5">
+          <div class="h-11 w-11 rounded-xl bg-gray-200"></div>
+          <div class="space-y-2">
+            <div class="h-6 w-36 rounded bg-gray-200"></div>
+            <div class="h-3.5 w-24 rounded bg-gray-100"></div>
+          </div>
+        </div>
+
+        <!-- Desktop Skeleton -->
+        <div class="hidden md:block overflow-hidden rounded-2xl border border-gray-200/80 bg-white">
+          <div class="h-11 border-b border-gray-100 bg-gray-50/70"></div>
+          <div class="divide-y divide-gray-100">
+            @for (n of [1, 2, 3, 4]; track n) {
+              <div class="grid grid-cols-12 items-center gap-4 px-6 py-4">
+                <div class="col-span-6 flex items-center gap-4">
+                  <div class="h-18 w-18 shrink-0 rounded-xl bg-gray-200"></div>
+                  <div class="flex-1 space-y-2">
+                    <div class="h-4 w-3/4 rounded bg-gray-200"></div>
+                    <div class="h-3 w-1/3 rounded bg-gray-100"></div>
+                  </div>
+                </div>
+                <div class="col-span-2 flex justify-center">
+                  <div class="h-4 w-20 rounded bg-gray-200"></div>
+                </div>
+                <div class="col-span-2 flex justify-center">
+                  <div class="h-6 w-20 rounded-full bg-gray-100"></div>
+                </div>
+                <div class="col-span-2 flex justify-center gap-2">
+                  <div class="h-9 w-28 rounded-lg bg-gray-200"></div>
+                  <div class="h-9 w-9 rounded-lg bg-gray-100"></div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Mobile Skeleton -->
+        <div class="space-y-3.5 md:hidden">
+          @for (n of [1, 2, 3]; track n) {
+            <div class="rounded-2xl border border-gray-200/80 bg-white p-4 space-y-3.5">
+              <div class="flex items-start gap-3.5">
+                <div class="h-20 w-20 shrink-0 rounded-xl bg-gray-200"></div>
+                <div class="flex-1 space-y-2 pt-1">
+                  <div class="h-4 w-4/5 rounded bg-gray-200"></div>
+                  <div class="h-3 w-1/3 rounded bg-gray-100"></div>
+                </div>
+              </div>
+              <div class="h-4 w-1/2 rounded bg-gray-100"></div>
+              <div class="h-6 w-1/3 rounded-full bg-gray-100"></div>
+              <div class="flex gap-2.5">
+                <div class="h-10 flex-1 rounded-xl bg-gray-200"></div>
+                <div class="h-10 w-10 rounded-xl bg-gray-100"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    } @else if (errorMessage()) {
+      <!-- Error / Unauthenticated State -->
+      <div class="flex min-h-[55vh] items-center justify-center">
+        <div class="w-full max-w-md rounded-2xl border border-gray-200/80 bg-white p-8 text-center shadow-xs">
+          <div
+            class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl"
+            [class]="isAuthError() ? 'bg-red-50 text-red-500' : 'bg-amber-50 text-amber-500'"
+          >
+            <i
+              [class]="isAuthError() ? 'fa-regular fa-heart text-2xl' : 'fa-solid fa-circle-exclamation text-2xl'"
+              aria-hidden="true"
+            ></i>
+          </div>
+          <h1 class="text-xl font-bold text-gray-900">
+            {{ isAuthError() ? 'Sign in to view your wishlist' : 'Could not load your wishlist' }}
+          </h1>
+          <p class="mt-2 text-sm text-gray-500">{{ errorMessage() }}</p>
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+            @if (isAuthError()) {
+              <a
+                routerLink="/login"
+                class="inline-flex items-center gap-2 rounded-xl bg-green-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700"
+              >
+                <i class="fa-regular fa-user text-xs" aria-hidden="true"></i>
+                <span>Sign In</span>
+              </a>
+              <a
+                routerLink="/shop"
+                class="rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+              >
+                Browse Products
+              </a>
+            } @else {
+              <button
+                type="button"
+                (click)="loadWishlist()"
+                class="cursor-pointer rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700"
+              >
+                Try Again
+              </button>
+              <a
+                routerLink="/shop"
+                class="rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+              >
+                Browse Products
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+    } @else if (itemCount() === 0) {
+      <!-- Empty Wishlist State -->
+      <div class="flex min-h-[60vh] items-center justify-center py-12">
+        <div class="max-w-md text-center">
+          <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-100 text-gray-400">
+            <i class="fa-regular fa-heart text-2xl" aria-hidden="true"></i>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Your wishlist is empty</h1>
+          <p class="mt-2 text-sm text-gray-500">
+            Browse products and save your favorites here.
+          </p>
+          <a
+            routerLink="/shop"
+            class="mt-6 inline-flex items-center justify-center gap-2.5 rounded-xl bg-green-600 px-10 py-3.5 text-sm sm:text-base font-semibold text-white shadow-xs transition hover:bg-green-700 active:scale-[0.98]"
+          >
+            <span>Browse Products</span>
+            <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    } @else {
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="mb-4 sm:mb-5">
+        <ol class="flex items-center gap-2 text-xs sm:text-sm text-gray-500">
+          <li>
+            <a routerLink="/home" class="transition-colors hover:text-green-600">Home</a>
+          </li>
+          <li aria-hidden="true" class="text-gray-400">/</li>
+          <li aria-current="page" class="font-medium text-gray-900">Wishlist</li>
+        </ol>
+      </nav>
+
+      <!-- Page Header -->
+      <div class="mb-6 sm:mb-7 flex items-center gap-3.5">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-500">
+          <i class="fa-solid fa-heart text-lg" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">My Wishlist</h1>
+          <p class="text-xs sm:text-sm text-gray-500">
+            {{ itemCount() }} {{ itemCount() === 1 ? 'item' : 'items' }} saved
+          </p>
+        </div>
+      </div>
+
+      <!-- Desktop Table Layout -->
+      <div class="hidden md:block overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-2xs">
+        <div class="grid grid-cols-12 items-center border-b border-gray-100 bg-gray-50/70 px-6 py-3.5 text-xs font-medium text-gray-500">
+          <div class="col-span-6">Product</div>
+          <div class="col-span-2 text-center">Price</div>
+          <div class="col-span-2 text-center">Status</div>
+          <div class="col-span-2 text-center">Actions</div>
+        </div>
+
+        <div class="divide-y divide-gray-100">
+          @for (item of wishlistItems(); track item._id) {
+            <article
+              class="grid grid-cols-12 items-center gap-4 px-6 py-4 transition-all hover:bg-gray-50/40"
+              [class.opacity-55]="removingId() === item._id"
+            >
+              <!-- Product -->
+              <div class="col-span-6 flex min-w-0 items-center gap-4">
+                <a
+                  [routerLink]="['/p-details', item._id]"
+                  class="flex h-18 w-18 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-gray-50/60 p-1.5 transition hover:border-green-200"
+                >
+                  <img
+                    [src]="item.imageCover"
+                    [alt]="item.title"
+                    class="h-full w-full object-contain mix-blend-multiply"
+                  />
+                </a>
+
+                <div class="min-w-0 flex-1">
+                  <a
+                    [routerLink]="['/p-details', item._id]"
+                    class="block text-sm font-medium text-gray-900 transition-colors hover:text-green-600 line-clamp-2"
+                  >
+                    {{ item.title }}
+                  </a>
+                  @if (item.category?.name) {
+                    <p class="mt-1 truncate text-xs text-gray-400">
+                      {{ item.category.name }}
+                    </p>
+                  }
+                </div>
+              </div>
+
+              <!-- Price -->
+              <div class="col-span-2 text-center">
+                @if (hasDiscount(item)) {
+                  <p class="text-sm font-bold text-gray-900">
+                    {{ item.priceAfterDiscount | number }} EGP
+                  </p>
+                  <p class="mt-0.5 text-xs text-gray-400 line-through">
+                    {{ item.price | number }} EGP
+                  </p>
+                } @else {
+                  <p class="text-sm font-bold text-gray-900">
+                    {{ item.price | number }} EGP
+                  </p>
+                }
+              </div>
+
+              <!-- Status -->
+              <div class="col-span-2 flex justify-center">
+                @if (isInStock(item)) {
+                  <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-600">
+                    <span class="h-1.5 w-1.5 rounded-full bg-green-500" aria-hidden="true"></span>
+                    <span>In Stock</span>
+                  </span>
+                } @else {
+                  <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-600">
+                    <span class="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true"></span>
+                    <span>Out of Stock</span>
+                  </span>
+                }
+              </div>
+
+              <!-- Actions -->
+              <div class="col-span-2 flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  (click)="addToCart(item)"
+                  [disabled]="addingToCartId() === item._id || removingId() === item._id || !isInStock(item)"
+                  class="inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-medium text-white shadow-2xs transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                  [class]="isAddedToCart(item._id) ? 'bg-emerald-700 hover:bg-emerald-800' : 'bg-green-600 hover:bg-green-700'"
+                >
+                  @if (addingToCartId() === item._id) {
+                    <i class="fa-solid fa-spinner fa-spin text-xs" aria-hidden="true"></i>
+                    <span>Adding...</span>
+                  } @else if (isAddedToCart(item._id)) {
+                    <i class="fa-solid fa-check text-xs" aria-hidden="true"></i>
+                    <span>Added</span>
+                  } @else {
+                    <i class="fa-solid fa-cart-shopping text-xs" aria-hidden="true"></i>
+                    <span>Add to Cart</span>
+                  }
+                </button>
+
+                <button
+                  type="button"
+                  aria-label="Remove from wishlist"
+                  title="Remove from wishlist"
+                  (click)="removeFromWishlist(item._id)"
+                  [disabled]="removingId() === item._id || addingToCartId() === item._id"
+                  class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-400 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  @if (removingId() === item._id) {
+                    <i class="fa-solid fa-spinner fa-spin text-xs" aria-hidden="true"></i>
+                  } @else {
+                    <i class="fa-regular fa-trash-can text-sm" aria-hidden="true"></i>
+                  }
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+
+      <!-- Mobile Card Layout -->
+      <div class="space-y-3.5 md:hidden">
+        @for (item of wishlistItems(); track item._id) {
+          <article
+            class="space-y-3.5 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs transition-opacity"
+            [class.opacity-55]="removingId() === item._id"
+          >
+            <!-- Top Row: Image + Title & Category -->
+            <div class="flex items-start gap-3.5">
+              <a
+                [routerLink]="['/p-details', item._id]"
+                class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-gray-50/60 p-2"
+              >
+                <img
+                  [src]="item.imageCover"
+                  [alt]="item.title"
+                  class="h-full w-full object-contain mix-blend-multiply"
+                />
+              </a>
+
+              <div class="min-w-0 flex-1 pt-0.5">
+                <a
+                  [routerLink]="['/p-details', item._id]"
+                  class="block text-sm font-medium text-gray-900 transition-colors hover:text-green-600 line-clamp-2"
+                >
+                  {{ item.title }}
+                </a>
+                @if (item.category?.name) {
+                  <p class="mt-1 truncate text-xs text-gray-400">
+                    {{ item.category.name }}
+                  </p>
+                }
+              </div>
+            </div>
+
+            <!-- Price Row -->
+            <div class="flex items-start gap-3">
+              <span class="w-12 shrink-0 pt-0.5 text-xs text-gray-400">Price:</span>
+              <div>
+                @if (hasDiscount(item)) {
+                  <p class="text-sm font-bold text-gray-900">
+                    {{ item.priceAfterDiscount | number }} EGP
+                  </p>
+                  <p class="mt-0.5 text-xs text-gray-400 line-through">
+                    {{ item.price | number }} EGP
+                  </p>
+                } @else {
+                  <p class="text-sm font-bold text-gray-900">
+                    {{ item.price | number }} EGP
+                  </p>
+                }
+              </div>
+            </div>
+
+            <!-- Status Row -->
+            <div class="flex items-center gap-3">
+              <span class="w-12 shrink-0 text-xs text-gray-400">Status:</span>
+              @if (isInStock(item)) {
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-600">
+                  <span class="h-1.5 w-1.5 rounded-full bg-green-500" aria-hidden="true"></span>
+                  <span>In Stock</span>
+                </span>
+              } @else {
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-600">
+                  <span class="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true"></span>
+                  <span>Out of Stock</span>
+                </span>
+              }
+            </div>
+
+            <!-- Actions Row -->
+            <div class="flex items-center gap-2.5 pt-1">
+              <button
+                type="button"
+                (click)="addToCart(item)"
+                [disabled]="addingToCartId() === item._id || removingId() === item._id || !isInStock(item)"
+                class="flex-1 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 px-4 text-sm font-semibold text-white shadow-2xs transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                [class]="isAddedToCart(item._id) ? 'bg-emerald-700 hover:bg-emerald-800' : 'bg-green-600 hover:bg-green-700'"
+              >
+                @if (addingToCartId() === item._id) {
+                  <i class="fa-solid fa-spinner fa-spin text-xs" aria-hidden="true"></i>
+                  <span>Adding...</span>
+                } @else if (isAddedToCart(item._id)) {
+                  <i class="fa-solid fa-check text-xs" aria-hidden="true"></i>
+                  <span>Added to Cart</span>
+                } @else {
+                  <i class="fa-solid fa-cart-shopping text-xs" aria-hidden="true"></i>
+                  <span>Add to Cart</span>
+                }
+              </button>
+
+              <button
+                type="button"
+                aria-label="Remove from wishlist"
+                title="Remove from wishlist"
+                (click)="removeFromWishlist(item._id)"
+                [disabled]="removingId() === item._id || addingToCartId() === item._id"
+                class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-400 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                @if (removingId() === item._id) {
+                  <i class="fa-solid fa-spinner fa-spin text-xs" aria-hidden="true"></i>
+                } @else {
+                  <i class="fa-regular fa-trash-can text-sm" aria-hidden="true"></i>
+                }
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+
+      <!-- Bottom Continue Shopping Link -->
+      <div class="mt-6">
+        <a
+          routerLink="/shop"
+          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-500 transition-colors hover:text-green-600"
+        >
+          <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+          <span>Continue Shopping</span>
+        </a>
+      </div>
+    }
+  </div>
+</section>

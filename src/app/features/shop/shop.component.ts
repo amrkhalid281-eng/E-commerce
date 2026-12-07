@@ -1,6 +1,7 @@
 import { Component, inject, signal, WritableSignal } from '@angular/core';
 import { ProductsService } from '../../shared/services/products.service';
 import { CartService } from '../../shared/services/cart.service';
+import { WishlistService } from '../../shared/services/wishlist.service';
 import { ToastrService } from 'ngx-toastr';
 import { IProducts } from '../../core/models/i-products.interface';
 import { Stars } from '../../shared/components/stars/stars.component';
@@ -16,6 +17,7 @@ import { DecimalPipe } from '@angular/common';
 export class ShopComponent {
   private readonly productsService = inject(ProductsService)
   private readonly cartService = inject(CartService)
+  readonly wishlistService = inject(WishlistService)
   private readonly toastr = inject(ToastrService)
   productsList = signal<IProducts[]>([])
   loading = signal<boolean>(false)

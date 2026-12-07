@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CookieService } from 'ngx-cookie-service';
 import { FlowbiteService } from '../../core/services/flowbite.service';
 import { AuthenticationService } from '../../shared/services/authentication.service';
+import { WishlistService } from '../../shared/services/wishlist.service';
 import { ToastrService } from 'ngx-toastr';
 
 interface BadgeItem {
@@ -20,6 +21,7 @@ interface BadgeItem {
 })
 export class LoginComponent implements OnInit {
   private readonly authenticationService = inject(AuthenticationService);
+  private readonly wishlistService = inject(WishlistService);
   private readonly cookieService = inject(CookieService);
   private readonly flowbiteService = inject(FlowbiteService);
   private readonly toastrServicer = inject(ToastrService);
@@ -102,6 +104,7 @@ export class LoginComponent implements OnInit {
               this.cookieService.set('userToken', res.token, expiresDays, '/');
               this.authenticationService.isloggin.set(true)
               this.authenticationService.decodeToken()
+              this.wishlistService.syncWishlistIds()
               this.toastrServicer.success('Login Success', '', {
                 progressBar: true,
                 progressAnimation: 'increasing'

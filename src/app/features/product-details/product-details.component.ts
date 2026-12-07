@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { CarouselComponent, CarouselModule, OwlOptions } from 'ngx-owl-carousel-o';
 import { ProductsService } from '../../shared/services/products.service';
+import { WishlistService } from '../../shared/services/wishlist.service';
 import { IProducts } from '../../core/models/i-products.interface';
 import { Stars } from '../../shared/components/stars/stars.component';
 import { CartService } from '../../shared/services/cart.service';
@@ -17,6 +18,7 @@ import { ToastrService } from 'ngx-toastr';
 export class ProductDetailsComponent implements OnInit, OnDestroy {
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly productsService = inject(ProductsService);
+  readonly wishlistService = inject(WishlistService);
   private readonly cartService = inject(CartService);
   private readonly toastr = inject(ToastrService);
 

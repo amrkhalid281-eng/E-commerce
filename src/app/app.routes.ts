@@ -15,6 +15,7 @@ export const routes: Routes = [
     {path:'forgetPass',loadComponent:()=>import('./features/forget-pass/forget-pass.component').then((c)=>c.ForgetPassComponent)},
     {path:'login',loadComponent:()=>import('./features/login/login.component').then((c)=>c.LoginComponent)},
     {path:'orders',loadComponent:()=>import('./features/orders/orders.component').then((c)=>c.OrdersComponent)},
+    {path:'allorders',redirectTo:'orders',pathMatch:'full'},
     {path:'paymant',loadComponent:()=>import('./features/paymant/paymant.component').then((c)=>c.PaymantComponent)},
     {path:'p-details/:id',loadComponent:()=>import('./features/product-details/product-details.component').then((c)=>c.ProductDetailsComponent)},
     {path:'c-details/:id',loadComponent:()=>import('./features/category-details/category-details.component').then((c)=>c.CategoryDetailsComponent)},
